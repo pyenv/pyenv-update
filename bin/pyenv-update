@@ -23,7 +23,9 @@ verify_repo_remote() {
 }
 
 verify_repo_branch() {
-  local name="$(cd "$1" && git name-rev --refs='refs/heads/*' --name-only HEAD 2>/dev/null)"
+  local name
+  name="$(cd "$1" && git symbolic-ref -q HEAD)" || return 1
+  name="${name#refs/heads/}"
   if [ -z $BRANCH ]; then
     [[ " $ACCEPTED_BRANCHES " =~ " ${name} " ]] && BRANCH_CHOICE=$name
   else
